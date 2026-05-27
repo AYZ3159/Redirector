@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redirector</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    main {
+      max-width: 720px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    code {
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    .muted {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Redirector</h1>
+    <p id="status" class="muted">Checking URL…</p>
+  </main>
+
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+
+      function safeDecode(value) {
+        try {
+          return decodeURIComponent(value);
+        } catch (_) {
+          return value;
+        }
+      }
+
+      function getTarget() {
+        const search = window.location.search;
+
+        if (!search.startsWith("?=")) {
+          return "";
+        }
+
+        const rawTarget = search.slice(2).trim();
+
+        if (!rawTarget) {
+          return "";
+        }
+
+        return safeDecode(rawTarget).trim();
+      }
+
+      const target = getTarget();
+
+      if (!target) {
+        status.innerHTML = `
+          No redirect target supplied.<br><br>
+          Use this format:<br>
+          <code>?=https://example.com</code>
+        `;
+        return;
+      }
+
+      let destination;
+
+      try {
+        destination = new URL(target);
+      } catch (_) {
+        status.textContent = "Invalid redirect target.";
+        return;
+      }
+
+      if (destination.protocol !== "http:" && destination.protocol !== "https:") {
+        status.textContent = "Blocked unsupported redirect protocol.";
+        return;
+      }
+
+      status.innerHTML = `Redirecting to:<br><code>${destination.href}</code>`;
+
+      window.location.replace(destination.href);
+    })();
+  </script>
+</body>
+</html>
